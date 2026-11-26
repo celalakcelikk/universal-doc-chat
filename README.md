@@ -12,10 +12,10 @@ A Streamlit chat app that answers questions from a document set and links the an
 
 ## How it works
 
-1. **Intent routing.** Every message first goes through an OpenAI function call that classifies it as `document_qa`, `list_documents`, `identity` or `general_chat`.
-2. **Retrieval.** `document_qa` questions search a FAISS index built with `text-embedding-3-large`.
-3. **Answer with sources.** A LangChain QA-with-sources chain writes the answer. When the chain names a source that matches the retrieved chunk, the app shows a link to that file and page.
-4. **Everything else.** The other intents are answered directly by the chat model, with a short system prompt for each.
+1. Every message first goes through an OpenAI function call that classifies it as `document_qa`, `list_documents`, `identity` or `general_chat`.
+2. `document_qa` questions search a FAISS index built with `text-embedding-3-large`.
+3. A LangChain QA-with-sources chain writes the answer. When the chain names a source that matches the retrieved chunk, the app shows a link to that file and page.
+4. The other intents are answered directly by the chat model, with a short system prompt for each.
 
 You can pick the chat model (`gpt-4o-mini`, `gpt-4o` and others) in the sidebar.
 
