@@ -1,85 +1,49 @@
-# 📄 Universal Document Chat Assistant
+# Universal Doc Chat
 
-AI-powered Streamlit app to chat with your documents — supports PDF, DOCX, and TXT formats with source-aware answers and page-level references.
+A Streamlit chat app that answers questions from a document set and links the answer back to the source file and page.
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Python-3.11+-blue?logo=python" />
-  <img src="https://img.shields.io/badge/Framework-Streamlit-ff4b4b?logo=streamlit" />
-  <img src="https://img.shields.io/badge/AI-OpenAI_API-412991?logo=openai" />
-  <img src="https://img.shields.io/badge/License-MIT-green" />
-</p>
+![Python](https://img.shields.io/badge/Python-3.11+-3776ab?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-ff4b4b?logo=streamlit&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1c3c3c)
+![FAISS](https://img.shields.io/badge/FAISS-vector%20search-555)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
+![Demo](assets/demo.gif)
 
+## How it works
 
-## 🚀 Features
+1. **Intent routing.** Every message first goes through an OpenAI function call that classifies it as `document_qa`, `list_documents`, `identity` or `general_chat`.
+2. **Retrieval.** `document_qa` questions search a FAISS index built with `text-embedding-3-large`.
+3. **Answer with sources.** A LangChain QA-with-sources chain writes the answer. When the chain names a source that matches the retrieved chunk, the app shows a link to that file and page.
+4. **Everything else.** The other intents are answered directly by the chat model, with a short system prompt for each.
 
-- 📚 **Multi-format support** – Upload and process `.pdf`, `.docx`, `.txt` documents.
-- 🔎 **Smart QA** – Ask questions and get answers extracted from your files.
-- 📄 **Source Linking** – Each answer includes document name and page number.
-- 🌐 **Multilingual Support** – Detects and translates user input if needed.
-- 💡 **General Chat Mode** – Still responds if question isn’t document-related.
+You can pick the chat model (`gpt-4o-mini`, `gpt-4o` and others) in the sidebar.
 
-
-## 🎥 Demo
-![](assets/demo.gif)
-
-## 🧱 Project Structure
-
-```
-universal-doc-chat/
-├── data/faiss_index/         # FAISS vector index storage
-├── docs/                     # Your PDF, DOCX, TXT files
-├── scripts/                  # Shell scripts (run, lint, etc.)
-├── src/
-│   ├── services/             # LLM interaction logic
-│   └── utils/                # Chunking, formatting, logging, etc.
-├── app.py                    # Streamlit interface
-├── requirements.txt
-├── .env.example              # Env variables template
-├── README.md
-```
-
-## ⚙️ Installation
+## Run it
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/universal-doc-chat.git
+git clone https://github.com/celalakcelikk/universal-doc-chat.git
 cd universal-doc-chat
-
-# 2. Create and activate virtual environment
-python -m venv .venv
-source .venv/bin/activate   # On Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Set up environment variables
-cp .env.example .env
-# Fill in your OpenAI API Key in the .env file
-```
-
-## 🧠 Usage
-
-```bash
-# Run the Streamlit app
+cp .env.example .env   # add OPENAI_API_KEY
 streamlit run app.py
 ```
 
-## 📝 Sample Files
+## Documents
 
-The `docs/` folder includes:
+The repo ships with a FAISS index in `data/faiss_index/`, built from the two sample PDFs in `docs/` (a Java and a Python tutorial). The app loads that index at startup. Building an index from your own files is not part of this repo yet.
 
-- `java_tutorial.pdf`
-- `python_tutorial.pdf`
+## Project layout
 
-You can add your own documents to this folder.
+```
+app.py                  Streamlit UI and chat loop
+src/services/gpt_tools.py   intent router and QA-with-sources chain
+src/utils/              chunking, prompts, constants, logging, vector store loader
+data/faiss_index/       prebuilt FAISS index
+docs/                   sample PDFs the index was built from
+```
 
-## 📌 Notes
+## License
 
-- Uses FAISS for semantic search with OpenAI `text-embedding-3-large`.
-- LLM answers are generated using `gpt-4o-mini` (or your selected model).
-- Questions outside document context are routed to general chat.
-
-## 📃 License
-
-MIT License
+MIT
